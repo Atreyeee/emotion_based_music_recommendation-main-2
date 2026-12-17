@@ -1,4 +1,8 @@
-# Emotion Radar
+# Emotion-Based Music Recommendation System (Emotion Radar)
+
+**Live demo:** https://emotion-radar-atreyee.vercel.app
+
+> The live demo runs emotion detection in the browser (face-api.js) with the project's playlists, so it works on free hosting without a server. The original Django + MediaPipe + DeepFace application in this repo runs locally.
 
 An emotion-based music recommendation app. Your browser's webcam feed (or an
 uploaded photo) is analyzed for a face and its expression; the detected
@@ -75,4 +79,3 @@ suite runs fast and doesn't need a webcam or GPU.
   `mood` choice field — worth doing once there's a safe way to migrate the
   existing populated database
 - Rate limit `/detect-emotion` per session to bound DeepFace's CPU cost
-
