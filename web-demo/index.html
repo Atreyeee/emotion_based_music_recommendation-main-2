@@ -51,175 +51,425 @@ button:disabled{opacity:.5;cursor:wait;transform:none}
 @keyframes eq{0%,100%{height:8px}50%{height:26px}}
 a{color:#7dd3fc}
 </style></head><body>
-<div id="bg"></div><div id="root"></div>
-<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<div id="bg"></div><div id="root"><p style="text-align:center;padding:60px 20px;color:#b7c8e2;font-family:system-ui">🐣 Hatching Emotion Radar… if this stays, check your connection and reload.</p></div>
+<script crossorigin src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script crossorigin src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/dist/face-api.js"></script>
-<script type="text/babel" data-presets="react">
-const {useState,useRef,useEffect,useCallback}=React;
-const PLAYLISTS={
-neutral:[["Embrace It","Ndotz","1:44"],["Another Love","Tom Odell","4:04"],["AVANGARD-Slowed","LONOWN","3:19"]],
-happy:[["Best Day Of My Life","American Authors","3:14"],["Wonderwall","Oasis","4:19"],["Wake Up Sid!","Shankar-Ehsaan-Loy","3:51"],["APT.","ROSÉ, Bruno Mars","2:50"],["Shut Up and Dance","WALK THE MOON","3:19"]],
-sad:[["death bed (coffee for your head)","Powfu, beabadoobee","2:53"],["Another Love","Tom Odell","4:11"],["Space Song","Beach House","5:21"],["The Night We Met","Lord Huron","3:28"],["Jo Tum Mere Ho","Anuv Jain","4:12"]],
-angry:[["Thunder","Imagine Dragons","3:08"],["Numb","Linkin Park","3:08"],["LABOUR - the cacophony","Paris Paloma","4:08"],["Bulleya","Pritam","5:49"],["Smells Like Teen Spirit","Nirvana","5:02"]],
-fear:[["Breathe Me","Sia",""],["Weightless","Marconi Union",""],["Fix You","Coldplay",""]],
-surprise:[["Levitating","Dua Lipa",""],["Can't Stop the Feeling!","Justin Timberlake",""],["Uptown Funk","Mark Ronson ft. Bruno Mars",""]]};
-const MAP={happy:'happy',sad:'sad',angry:'angry',disgusted:'angry',fearful:'fear',surprised:'surprise',neutral:'neutral'};
-const MASCOTS={
-happy:{animal:'🐶',name:'Biscuit the Dog',hue:45,line:'Tail wagging at maximum speed! Let’s dance! 🎉'},
-sad:{animal:'🐱',name:'Mochi the Cat',hue:230,line:'Purr… cozy songs and warm hugs incoming. 🫂'},
-angry:{animal:'🐯',name:'Raja the Tiger',hue:8,line:'ROAR energy detected. Channel it into the beat! 🔥'},
-neutral:{animal:'🦉',name:'Professor Owl',hue:210,line:'Calm, wise, perfectly balanced. 🎧'},
-fear:{animal:'🐰',name:'Pudding the Bunny',hue:275,line:'Deep breaths, little one. Soft songs for you. 🌙'},
-surprise:{animal:'🦊',name:'Ziggy the Fox',hue:28,line:'Whoa! Plot twist! Party playlist unlocked! ✨'}};
-const FLOATERS=['🦋','🐼','🦄','🐸','🦁','🐙','🦩','🐢','🦜','🐳'];
-
-function FloatingAnimals(){
-  const items=React.useMemo(()=>FLOATERS.map((a,i)=>({a,left:(i*97)%96,top:(i*53)%88,size:24+(i%4)*9,delay:i*0.7})),[]);
-  const stars=React.useMemo(()=>Array.from({length:70},(_,i)=>({left:(i*37)%100,top:(i*61)%100,size:2+(i%3),delay:(i%7)*0.4})),[]);
-  return <div className="stars" aria-hidden="true">
-    {stars.map((s,i)=><span key={'s'+i} className="star" style={{left:s.left+'%',top:s.top+'%',width:s.size,height:s.size,animationDelay:s.delay+'s'}}/>)}
-    {items.map((f,i)=><span key={i} className="float-animal" style={{left:f.left+'%',top:f.top+'%',fontSize:f.size,animationDelay:f.delay+'s'}}>{f.a}</span>)}
-  </div>;
+<script>
+const {
+  useState,
+  useRef,
+  useEffect,
+  useCallback
+} = React;
+const PLAYLISTS = {
+  neutral: [["Embrace It", "Ndotz", "1:44"], ["Another Love", "Tom Odell", "4:04"], ["AVANGARD-Slowed", "LONOWN", "3:19"]],
+  happy: [["Best Day Of My Life", "American Authors", "3:14"], ["Wonderwall", "Oasis", "4:19"], ["Wake Up Sid!", "Shankar-Ehsaan-Loy", "3:51"], ["APT.", "ROSÉ, Bruno Mars", "2:50"], ["Shut Up and Dance", "WALK THE MOON", "3:19"]],
+  sad: [["death bed (coffee for your head)", "Powfu, beabadoobee", "2:53"], ["Another Love", "Tom Odell", "4:11"], ["Space Song", "Beach House", "5:21"], ["The Night We Met", "Lord Huron", "3:28"], ["Jo Tum Mere Ho", "Anuv Jain", "4:12"]],
+  angry: [["Thunder", "Imagine Dragons", "3:08"], ["Numb", "Linkin Park", "3:08"], ["LABOUR - the cacophony", "Paris Paloma", "4:08"], ["Bulleya", "Pritam", "5:49"], ["Smells Like Teen Spirit", "Nirvana", "5:02"]],
+  fear: [["Breathe Me", "Sia", ""], ["Weightless", "Marconi Union", ""], ["Fix You", "Coldplay", ""]],
+  surprise: [["Levitating", "Dua Lipa", ""], ["Can't Stop the Feeling!", "Justin Timberlake", ""], ["Uptown Funk", "Mark Ronson ft. Bruno Mars", ""]]
+};
+const MAP = {
+  happy: 'happy',
+  sad: 'sad',
+  angry: 'angry',
+  disgusted: 'angry',
+  fearful: 'fear',
+  surprised: 'surprise',
+  neutral: 'neutral'
+};
+const MASCOTS = {
+  happy: {
+    animal: '🐶',
+    name: 'Biscuit the Dog',
+    hue: 45,
+    line: 'Tail wagging at maximum speed! Let’s dance! 🎉'
+  },
+  sad: {
+    animal: '🐱',
+    name: 'Mochi the Cat',
+    hue: 230,
+    line: 'Purr… cozy songs and warm hugs incoming. 🫂'
+  },
+  angry: {
+    animal: '🐯',
+    name: 'Raja the Tiger',
+    hue: 8,
+    line: 'ROAR energy detected. Channel it into the beat! 🔥'
+  },
+  neutral: {
+    animal: '🦉',
+    name: 'Professor Owl',
+    hue: 210,
+    line: 'Calm, wise, perfectly balanced. 🎧'
+  },
+  fear: {
+    animal: '🐰',
+    name: 'Pudding the Bunny',
+    hue: 275,
+    line: 'Deep breaths, little one. Soft songs for you. 🌙'
+  },
+  surprise: {
+    animal: '🦊',
+    name: 'Ziggy the Fox',
+    hue: 28,
+    line: 'Whoa! Plot twist! Party playlist unlocked! ✨'
+  }
+};
+const FLOATERS = ['🦋', '🐼', '🦄', '🐸', '🦁', '🐙', '🦩', '🐢', '🦜', '🐳'];
+function FloatingAnimals() {
+  const items = React.useMemo(() => FLOATERS.map((a, i) => ({
+    a,
+    left: i * 97 % 96,
+    top: i * 53 % 88,
+    size: 24 + i % 4 * 9,
+    delay: i * 0.7
+  })), []);
+  const stars = React.useMemo(() => Array.from({
+    length: 70
+  }, (_, i) => ({
+    left: i * 37 % 100,
+    top: i * 61 % 100,
+    size: 2 + i % 3,
+    delay: i % 7 * 0.4
+  })), []);
+  return /*#__PURE__*/React.createElement("div", {
+    className: "stars",
+    "aria-hidden": "true"
+  }, stars.map((s, i) => /*#__PURE__*/React.createElement("span", {
+    key: 's' + i,
+    className: "star",
+    style: {
+      left: s.left + '%',
+      top: s.top + '%',
+      width: s.size,
+      height: s.size,
+      animationDelay: s.delay + 's'
+    }
+  })), items.map((f, i) => /*#__PURE__*/React.createElement("span", {
+    key: i,
+    className: "float-animal",
+    style: {
+      left: f.left + '%',
+      top: f.top + '%',
+      fontSize: f.size,
+      animationDelay: f.delay + 's'
+    }
+  }, f.a)));
 }
-function Equalizer(){return <div className="eq" aria-hidden="true">{[0,1,2,3,4,5,6].map(i=><i key={i} style={{animationDelay:(i*0.13)+'s'}}/>)}</div>;}
-function MoodMascot({mood}){
-  const m=mood?MASCOTS[mood]:null;
-  return <div className="mascot">
-    <div className="ring"><span className="face" role="img" aria-label={m?m.name:'mystery animal'}>{m?m.animal:'🥚'}</span></div>
-    <div><span className="speech">{m?`${m.name}: “${m.line}”`:'Scan your face and hatch your mood animal! 🐣'}</span></div>
-    <Equalizer/>
-  </div>;
+function Equalizer() {
+  return /*#__PURE__*/React.createElement("div", {
+    className: "eq",
+    "aria-hidden": "true"
+  }, [0, 1, 2, 3, 4, 5, 6].map(i => /*#__PURE__*/React.createElement("i", {
+    key: i,
+    style: {
+      animationDelay: i * 0.13 + 's'
+    }
+  })));
 }
-function ConfidenceBars({scores}){
-  if(!scores)return null;
-  return <div>{Object.entries(scores).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([k,v])=>
-    <div key={k}><div className="small" style={{textTransform:'capitalize'}}>{k} {(v*100).toFixed(0)}%</div>
-    <div className="bar"><i style={{width:Math.round(v*100)+'%'}}/></div></div>)}</div>;
+function MoodMascot({
+  mood
+}) {
+  const m = mood ? MASCOTS[mood] : null;
+  return /*#__PURE__*/React.createElement("div", {
+    className: "mascot"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "ring"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "face",
+    role: "img",
+    "aria-label": m ? m.name : 'mystery animal'
+  }, m ? m.animal : '🥚')), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("span", {
+    className: "speech"
+  }, m ? `${m.name}: “${m.line}”` : 'Scan your face and hatch your mood animal! 🐣')), /*#__PURE__*/React.createElement(Equalizer, null));
 }
-function Playlist({mood,scores}){
-  return <section className="glass"><span className="label">02 // PLAYLIST PORTAL</span>
-    <MoodMascot mood={mood}/>
-    <h2 style={{textTransform:'capitalize',margin:'12px 0 4px'}}>{mood?mood+' playlist':'Pick a mood'}</h2>
-    <ConfidenceBars scores={scores}/>
-    <div>{mood?PLAYLISTS[mood].map(([t,a,d],i)=>
-      <div className="song" key={t} style={{animationDelay:(i*0.08)+'s'}}><div><b>{t}</b><span>{a}{d?' · '+d:''}</span></div>
-      <a target="_blank" rel="noopener" href={'https://www.youtube.com/results?search_query='+encodeURIComponent(t+' '+a)}>Play ↗</a></div>)
-      :<p>Scan your expression or tap a mood and your animal DJ queues the perfect playlist. 🎶</p>}</div>
-  </section>;
+function ConfidenceBars({
+  scores
+}) {
+  if (!scores) return null;
+  return /*#__PURE__*/React.createElement("div", null, Object.entries(scores).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k, v]) => /*#__PURE__*/React.createElement("div", {
+    key: k
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "small",
+    style: {
+      textTransform: 'capitalize'
+    }
+  }, k, " ", (v * 100).toFixed(0), "%"), /*#__PURE__*/React.createElement("div", {
+    className: "bar"
+  }, /*#__PURE__*/React.createElement("i", {
+    style: {
+      width: Math.round(v * 100) + '%'
+    }
+  })))));
 }
-function Scanner({mood,setMood,setScores}){
-  const videoRef=useRef(null),overlayRef=useRef(null),shotRef=useRef(null);
-  const [status,setStatus]=useState('Models load on first scan (~1 MB).');
-  const [camOn,setCamOn]=useState(false);
-  const [showPhoto,setShowPhoto]=useState(false);
-  const modelsReady=useRef(false),lastPhoto=useRef(null),timer=useRef(null);
-  useEffect(()=>()=>{if(timer.current)clearInterval(timer.current);},[]);
-  const loadModels=async()=>{
-    if(modelsReady.current)return;
+function Playlist({
+  mood,
+  scores
+}) {
+  return /*#__PURE__*/React.createElement("section", {
+    className: "glass"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "label"
+  }, "02 // PLAYLIST PORTAL"), /*#__PURE__*/React.createElement(MoodMascot, {
+    mood: mood
+  }), /*#__PURE__*/React.createElement("h2", {
+    style: {
+      textTransform: 'capitalize',
+      margin: '12px 0 4px'
+    }
+  }, mood ? mood + ' playlist' : 'Pick a mood'), /*#__PURE__*/React.createElement(ConfidenceBars, {
+    scores: scores
+  }), /*#__PURE__*/React.createElement("div", null, mood ? PLAYLISTS[mood].map(([t, a, d], i) => /*#__PURE__*/React.createElement("div", {
+    className: "song",
+    key: t,
+    style: {
+      animationDelay: i * 0.08 + 's'
+    }
+  }, /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("b", null, t), /*#__PURE__*/React.createElement("span", null, a, d ? ' · ' + d : '')), /*#__PURE__*/React.createElement("a", {
+    target: "_blank",
+    rel: "noopener",
+    href: 'https://www.youtube.com/results?search_query=' + encodeURIComponent(t + ' ' + a)
+  }, "Play ↗"))) : /*#__PURE__*/React.createElement("p", null, "Scan your expression or tap a mood and your animal DJ queues the perfect playlist. 🎶")));
+}
+function Scanner({
+  mood,
+  setMood,
+  setScores
+}) {
+  const videoRef = useRef(null),
+    overlayRef = useRef(null),
+    shotRef = useRef(null);
+  const [status, setStatus] = useState('Models load on first scan (~1 MB).');
+  const [camOn, setCamOn] = useState(false);
+  const [showPhoto, setShowPhoto] = useState(false);
+  const modelsReady = useRef(false),
+    lastPhoto = useRef(null),
+    timer = useRef(null);
+  useEffect(() => () => {
+    if (timer.current) clearInterval(timer.current);
+  }, []);
+  const loadModels = async () => {
+    if (modelsReady.current) return;
     setStatus('Loading face + expression models… 🛰️');
-    const M='https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/model';
+    const M = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/model';
     await faceapi.nets.tinyFaceDetector.loadFromUri(M);
     await faceapi.nets.faceExpressionNet.loadFromUri(M);
-    modelsReady.current=true;setStatus('Models ready. Scanning…');
+    modelsReady.current = true;
+    setStatus('Models ready. Scanning…');
   };
-  const drawBox=(input,box,label,conf)=>{
-    const isVideo=input===videoRef.current;
-    const c=isVideo?overlayRef.current:input,ctx=c.getContext('2d');
-    if(isVideo){c.width=input.clientWidth;c.height=input.clientHeight;}
-    const iw=isVideo?input.videoWidth:input.width,ih=isVideo?input.videoHeight:input.height;
-    if(!iw||!ih)return;
-    let scale=1,ox=0,oy=0;
-    if(isVideo){scale=Math.max(c.width/iw,c.height/ih);ox=(c.width-iw*scale)/2;oy=(c.height-ih*scale)/2;}
-    const x=box.x*scale+ox,y=box.y*scale+oy,w=box.width*scale,h=box.height*scale;
-    ctx.clearRect(0,0,c.width,c.height);
-    if(!isVideo&&lastPhoto.current)ctx.drawImage(lastPhoto.current,0,0);
-    const hue=MASCOTS[MAP[label]||'neutral'].hue;
-    ctx.strokeStyle=`hsl(${hue} 95% 65%)`;ctx.lineWidth=3;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=12;
-    ctx.strokeRect(x,y,w,h);
-    const cs=Math.max(16,w*0.16);ctx.lineWidth=5;ctx.lineCap='round';
-    [[x,y,1,1],[x+w,y,-1,1],[x,y+h,1,-1],[x+w,y+h,-1,-1]].forEach(([cx,cy,dx,dy])=>{ctx.beginPath();ctx.moveTo(cx+dx*cs,cy);ctx.lineTo(cx,cy);ctx.lineTo(cx,cy+dy*cs);ctx.stroke();});
-    ctx.shadowBlur=0;
-    const text=`${MASCOTS[MAP[label]||'neutral'].animal} ${label} ${(conf*100).toFixed(0)}%`;
-    ctx.font='bold 15px ui-monospace,monospace';
-    const tw=ctx.measureText(text).width+18,th=28;
-    let lx=Math.min(Math.max(x,0),Math.max(c.width-tw,0)),ly=y-th-8;if(ly<0)ly=y+h+8;
-    ctx.fillStyle=`hsl(${hue} 85% 42%)`;ctx.beginPath();ctx.roundRect(lx,ly,tw,th,8);ctx.fill();
-    ctx.fillStyle='#fff';ctx.textBaseline='middle';ctx.fillText(text,lx+9,ly+th/2+1);
+  const drawBox = (input, box, label, conf) => {
+    const isVideo = input === videoRef.current;
+    const c = isVideo ? overlayRef.current : input,
+      ctx = c.getContext('2d');
+    if (isVideo) {
+      c.width = input.clientWidth;
+      c.height = input.clientHeight;
+    }
+    const iw = isVideo ? input.videoWidth : input.width,
+      ih = isVideo ? input.videoHeight : input.height;
+    if (!iw || !ih) return;
+    let scale = 1,
+      ox = 0,
+      oy = 0;
+    if (isVideo) {
+      scale = Math.max(c.width / iw, c.height / ih);
+      ox = (c.width - iw * scale) / 2;
+      oy = (c.height - ih * scale) / 2;
+    }
+    const x = box.x * scale + ox,
+      y = box.y * scale + oy,
+      w = box.width * scale,
+      h = box.height * scale;
+    ctx.clearRect(0, 0, c.width, c.height);
+    if (!isVideo && lastPhoto.current) ctx.drawImage(lastPhoto.current, 0, 0);
+    const hue = MASCOTS[MAP[label] || 'neutral'].hue;
+    ctx.strokeStyle = `hsl(${hue} 95% 65%)`;
+    ctx.lineWidth = 3;
+    ctx.shadowColor = ctx.strokeStyle;
+    ctx.shadowBlur = 12;
+    ctx.strokeRect(x, y, w, h);
+    const cs = Math.max(16, w * 0.16);
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    [[x, y, 1, 1], [x + w, y, -1, 1], [x, y + h, 1, -1], [x + w, y + h, -1, -1]].forEach(([cx, cy, dx, dy]) => {
+      ctx.beginPath();
+      ctx.moveTo(cx + dx * cs, cy);
+      ctx.lineTo(cx, cy);
+      ctx.lineTo(cx, cy + dy * cs);
+      ctx.stroke();
+    });
+    ctx.shadowBlur = 0;
+    const text = `${MASCOTS[MAP[label] || 'neutral'].animal} ${label} ${(conf * 100).toFixed(0)}%`;
+    ctx.font = 'bold 15px ui-monospace,monospace';
+    const tw = ctx.measureText(text).width + 18,
+      th = 28;
+    let lx = Math.min(Math.max(x, 0), Math.max(c.width - tw, 0)),
+      ly = y - th - 8;
+    if (ly < 0) ly = y + h + 8;
+    ctx.fillStyle = `hsl(${hue} 85% 42%)`;
+    ctx.beginPath();
+    ctx.roundRect(lx, ly, tw, th, 8);
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, lx + 9, ly + th / 2 + 1);
   };
-  const detect=useCallback(async(input)=>{
+  const detect = useCallback(async input => {
     await loadModels();
-    const r=await faceapi.detectSingleFace(input,new faceapi.TinyFaceDetectorOptions()).withFaceExpressions();
-    if(!r){const o=overlayRef.current;if(o)o.getContext('2d').clearRect(0,0,o.width,o.height);setStatus('No face found — try better light / face the camera. 🦉');return;}
-    const top=Object.entries(r.expressions).sort((a,b)=>b[1]-a[1])[0];
-    drawBox(input,r.detection.box,top[0],top[1]);
-    setStatus(`Detected: ${top[0]} (${(top[1]*100).toFixed(0)}% confidence)`);
-    setScores(r.expressions);setMood(MAP[top[0]]||'neutral');
-  },[]);
-  const start=async()=>{
-    try{
-      const s=await navigator.mediaDevices.getUserMedia({video:true});
-      videoRef.current.srcObject=s;setShowPhoto(false);setCamOn(true);
+    const r = await faceapi.detectSingleFace(input, new faceapi.TinyFaceDetectorOptions()).withFaceExpressions();
+    if (!r) {
+      const o = overlayRef.current;
+      if (o) o.getContext('2d').clearRect(0, 0, o.width, o.height);
+      setStatus('No face found — try better light / face the camera. 🦉');
+      return;
+    }
+    const top = Object.entries(r.expressions).sort((a, b) => b[1] - a[1])[0];
+    drawBox(input, r.detection.box, top[0], top[1]);
+    setStatus(`Detected: ${top[0]} (${(top[1] * 100).toFixed(0)}% confidence)`);
+    setScores(r.expressions);
+    setMood(MAP[top[0]] || 'neutral');
+  }, []);
+  const start = async () => {
+    try {
+      const s = await navigator.mediaDevices.getUserMedia({
+        video: true
+      });
+      videoRef.current.srcObject = s;
+      setShowPhoto(false);
+      setCamOn(true);
       setStatus('Camera on — live scanning every 1.5 seconds… 📡');
       await detect(videoRef.current);
-      if(timer.current)clearInterval(timer.current);
-      timer.current=setInterval(()=>{if(videoRef.current&&!videoRef.current.paused)detect(videoRef.current).catch(()=>{});},1500);
-    }catch(e){setStatus('Camera unavailable/blocked — upload a photo or pick a mood instead. 🐼');}
+      if (timer.current) clearInterval(timer.current);
+      timer.current = setInterval(() => {
+        if (videoRef.current && !videoRef.current.paused) detect(videoRef.current).catch(() => {});
+      }, 1500);
+    } catch (e) {
+      setStatus('Camera unavailable/blocked — upload a photo or pick a mood instead. 🐼');
+    }
   };
-  const onFile=async e=>{
-    const f=e.target.files[0];if(!f)return;
-    try{
-      const img=await faceapi.bufferToImage(f);lastPhoto.current=img;
-      const c=shotRef.current;c.width=img.width;c.height=img.height;c.getContext('2d').drawImage(img,0,0);
+  const onFile = async e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    try {
+      const img = await faceapi.bufferToImage(f);
+      lastPhoto.current = img;
+      const c = shotRef.current;
+      c.width = img.width;
+      c.height = img.height;
+      c.getContext('2d').drawImage(img, 0, 0);
       setShowPhoto(true);
       await detect(c);
-    }catch(err){setStatus('Scan failed: '+err.message);}
+    } catch (err) {
+      setStatus('Scan failed: ' + err.message);
+    }
   };
-  return <section className="glass"><span className="label">01 // EMOTION SCANNER</span>
-    <div className="scanwrap">
-      <video ref={videoRef} autoPlay muted playsInline style={{display:showPhoto?'none':'block'}}></video>
-      {!showPhoto&&camOn&&<div className="scanline"/>}
-      <canvas ref={overlayRef} className="overlay" style={{display:showPhoto?'none':'block'}}></canvas>
-      <canvas ref={shotRef} className="shot" style={{display:showPhoto?'block':'none'}}></canvas>
-    </div>
-    <p className="status">{status}</p>
-    <div className="row">
-      <button onClick={start}>📸 Start camera scan</button>
-      <button className="ghost" disabled={!camOn} onClick={()=>detect(videoRef.current).catch(e=>setStatus('Scan failed: '+e.message))}>Scan now</button>
-      <label className="btn ghost">🖼️ Upload photo<input type="file" accept="image/*" hidden onChange={onFile}/></label>
-    </div>
-    <p className="small">Or let an animal choose — pick a mood yourself:</p>
-    <div className="moods">{Object.keys(PLAYLISTS).map(m=>
-      <button key={m} className={mood===m?'active':''} onClick={()=>{setMood(m);setScores(null);setStatus('Mood selected: '+m+' '+MASCOTS[m].animal);}}>{MASCOTS[m].animal} {m}</button>)}
-    </div>
-  </section>;
+  return /*#__PURE__*/React.createElement("section", {
+    className: "glass"
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "label"
+  }, "01 // EMOTION SCANNER"), /*#__PURE__*/React.createElement("div", {
+    className: "scanwrap"
+  }, /*#__PURE__*/React.createElement("video", {
+    ref: videoRef,
+    autoPlay: true,
+    muted: true,
+    playsInline: true,
+    style: {
+      display: showPhoto ? 'none' : 'block'
+    }
+  }), !showPhoto && camOn && /*#__PURE__*/React.createElement("div", {
+    className: "scanline"
+  }), /*#__PURE__*/React.createElement("canvas", {
+    ref: overlayRef,
+    className: "overlay",
+    style: {
+      display: showPhoto ? 'none' : 'block'
+    }
+  }), /*#__PURE__*/React.createElement("canvas", {
+    ref: shotRef,
+    className: "shot",
+    style: {
+      display: showPhoto ? 'block' : 'none'
+    }
+  })), /*#__PURE__*/React.createElement("p", {
+    className: "status"
+  }, status), /*#__PURE__*/React.createElement("div", {
+    className: "row"
+  }, /*#__PURE__*/React.createElement("button", {
+    onClick: start
+  }, "📸 Start camera scan"), /*#__PURE__*/React.createElement("button", {
+    className: "ghost",
+    disabled: !camOn,
+    onClick: () => detect(videoRef.current).catch(e => setStatus('Scan failed: ' + e.message))
+  }, "Scan now"), /*#__PURE__*/React.createElement("label", {
+    className: "btn ghost"
+  }, "🖼️ Upload photo", /*#__PURE__*/React.createElement("input", {
+    type: "file",
+    accept: "image/*",
+    hidden: true,
+    onChange: onFile
+  }))), /*#__PURE__*/React.createElement("p", {
+    className: "small"
+  }, "Or let an animal choose — pick a mood yourself:"), /*#__PURE__*/React.createElement("div", {
+    className: "moods"
+  }, Object.keys(PLAYLISTS).map(m => /*#__PURE__*/React.createElement("button", {
+    key: m,
+    className: mood === m ? 'active' : '',
+    onClick: () => {
+      setMood(m);
+      setScores(null);
+      setStatus('Mood selected: ' + m + ' ' + MASCOTS[m].animal);
+    }
+  }, MASCOTS[m].animal, " ", m))));
 }
-function App(){
-  const [mood,setMood]=useState(null);
-  const [scores,setScores]=useState(null);
-  useEffect(()=>{
-    const hue=mood?MASCOTS[mood].hue:210;
-    document.getElementById('bg').style.background=`radial-gradient(1000px 600px at 50% -10%,hsl(${hue} 90% 30%),#070b16 72%)`;
-  },[mood]);
-  return <React.Fragment>
-    <FloatingAnimals/>
-    <div className="wrap">
-      <header className="glass" style={{textAlign:'center'}}>
-        <span className="label">SYS.BOOT // EMOTION SCANNER v2.0 🛸</span>
-        <h1>EMOTION RADAR</h1>
-        <p style={{maxWidth:'62ch',margin:'0 auto'}}>Point your camera at yourself and hatch your mood animal! 🐣 A face-detection + emotion-classification pipeline reads your expression, draws a futuristic bounding box around your face, and routes you to a playlist that matches it. Everything runs in your browser — no video ever leaves your device.</p>
-        <div style={{fontSize:30,marginTop:10}} aria-hidden="true">🐶 🐱 🐯 🦉 🐰 🦊</div>
-      </header>
-      <main className="grid">
-        <Scanner mood={mood} setMood={setMood} setScores={setScores}/>
-        <Playlist mood={mood} scores={scores}/>
-      </main>
-      <footer className="small" style={{marginTop:22}}>
-        Built by <a href="https://github.com/Atreyeee">Atreyee Das</a> · Original project: Django + MediaPipe face detection + DeepFace emotion classification (<a href="https://github.com/Atreyeee/emotion_based_music_recommendation">source</a>). This free-tier web deployment runs the equivalent pipeline in-browser with face-api.js and React components so it works without a heavyweight server; playlists are from the original project, linked out to YouTube instead of hosting audio files.
-      </footer>
-    </div>
-  </React.Fragment>;
+function App() {
+  const [mood, setMood] = useState(null);
+  const [scores, setScores] = useState(null);
+  useEffect(() => {
+    const hue = mood ? MASCOTS[mood].hue : 210;
+    document.getElementById('bg').style.background = `radial-gradient(1000px 600px at 50% -10%,hsl(${hue} 90% 30%),#070b16 72%)`;
+  }, [mood]);
+  return /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(FloatingAnimals, null), /*#__PURE__*/React.createElement("div", {
+    className: "wrap"
+  }, /*#__PURE__*/React.createElement("header", {
+    className: "glass",
+    style: {
+      textAlign: 'center'
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "label"
+  }, "SYS.BOOT // EMOTION SCANNER v2.0 🛸"), /*#__PURE__*/React.createElement("h1", null, "EMOTION RADAR"), /*#__PURE__*/React.createElement("p", {
+    style: {
+      maxWidth: '62ch',
+      margin: '0 auto'
+    }
+  }, "Point your camera at yourself and hatch your mood animal! 🐣 A face-detection + emotion-classification pipeline reads your expression, draws a futuristic bounding box around your face, and routes you to a playlist that matches it. Everything runs in your browser — no video ever leaves your device."), /*#__PURE__*/React.createElement("div", {
+    style: {
+      fontSize: 30,
+      marginTop: 10
+    },
+    "aria-hidden": "true"
+  }, "🐶 🐱 🐯 🦉 🐰 🦊")), /*#__PURE__*/React.createElement("main", {
+    className: "grid"
+  }, /*#__PURE__*/React.createElement(Scanner, {
+    mood: mood,
+    setMood: setMood,
+    setScores: setScores
+  }), /*#__PURE__*/React.createElement(Playlist, {
+    mood: mood,
+    scores: scores
+  })), /*#__PURE__*/React.createElement("footer", {
+    className: "small",
+    style: {
+      marginTop: 22
+    }
+  }, "Built by ", /*#__PURE__*/React.createElement("a", {
+    href: "https://github.com/Atreyeee"
+  }, "Atreyee Das"), " · Original project: Django + MediaPipe face detection + DeepFace emotion classification (", /*#__PURE__*/React.createElement("a", {
+    href: "https://github.com/Atreyeee/emotion_based_music_recommendation"
+  }, "source"), "). This free-tier web deployment runs the equivalent pipeline in-browser with face-api.js and React components so it works without a heavyweight server; playlists are from the original project, linked out to YouTube instead of hosting audio files.")));
 }
-ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+ReactDOM.createRoot(document.getElementById('root')).render(/*#__PURE__*/React.createElement(App, null));
 </script></body></html>
